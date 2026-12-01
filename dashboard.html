@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track your expenses, review spending analytics, and manage your personal budget.">
+
+    <title>Expense Tracker - Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body data-page="dashboard">
+
+    <!-- =========================
+         MOBILE SIDEBAR OVERLAY
+    ========================== -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+    <aside id="sidebar" class="sidebar">
+
+        <div class="sidebar-header">
+
+            <div class="app-logo">
+                💰
+            </div>
+
+            <div>
+                <h2>Expense Tracker</h2>
+                <span>Manage your money</span>
+            </div>
+
+        </div>
+
+
+        <!-- Navigation -->
+
+        <nav class="sidebar-nav">
+
+            <a href="#" class="sidebar-link active" data-section="dashboard">
+    🏠 Dashboard
+</a>
+
+<a href="#" class="sidebar-link" data-section="expenses">
+    💳 Expenses
+</a>
+
+<a href="#" class="sidebar-link" data-section="analytics">
+    📊 Analytics
+</a>
+
+<a href="#" class="sidebar-link" data-section="settings">
+    ⚙️ Settings
+</a>
+
+        </nav>
+
+
+        <!-- User area -->
+
+        <div class="sidebar-user">
+
+            <div
+                id="userAvatar"
+                class="user-avatar"
+            >
+                U
+            </div>
+
+            <div class="user-details">
+
+                <strong id="userName">
+                    User
+                </strong>
+
+                <span id="userEmail">
+                    user@example.com
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Logout -->
+
+        <button
+            id="logoutButton"
+            class="logout-button"
+        >
+            🚪 Logout
+        </button>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
+    <main class="main-content">
+
+
+        <!-- =========================
+             TOP BAR
+        ========================== -->
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    id="menuButton"
+                    class="menu-button"
+                    aria-label="Open menu"
+                >
+                    ☰
+                </button>
+
+
+                <div>
+
+                    <h1 id="pageTitle">
+                        Dashboard
+                    </h1>
+
+                    <p id="pageSubtitle">
+                        Overview of your spending
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="topbar-user">
+
+                <div class="topbar-user-info">
+
+                    <strong id="topbarUserName">
+                        My Account
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- ==================================================
+             DASHBOARD SECTION
+        =================================================== -->
+
+        <section
+            id="dashboardSection"
+            class="page-section"
+        >
+
+            <!-- Welcome -->
+
+            <div class="welcome-card">
+
+                <div class="welcome-content">
+
+                    <span class="welcome-label">
+                        <span class="welcome-label-dot" aria-hidden="true"></span> Welcome back 👋
+                    </span>
+
+                    <h2>
+                        Your spending overview
+                    </h2>
+
+                    <p>
+                        Keep track of your expenses and
+                        understand where your money goes.
+                    </p>
+
+                </div>
+
+                <div class="welcome-decoration" aria-hidden="true">
+                    <span class="welcome-decoration-icon">↗</span>
+                    <span class="welcome-decoration-caption">
+                        <strong>Stay on track</strong>
+                        <small>One expense at a time</small>
+                    </span>
+                </div>
+
+            </div>
+
+
+            <!-- Statistics -->
+
+            <div class="stats-grid">
+
+
+                <!-- Total -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        💰
+                    </div>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Total Spent
+                        </span>
+
+                        <h2 id="totalAmount">
+                            £0.00
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Count -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        🧾
+                    </div>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Expenses
+                        </span>
+
+                        <h2 id="expenseCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Average -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        📈
+                    </div>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Average Expense
+                        </span>
+
+                        <h2 id="averageAmount">
+                            £0.00
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Dashboard columns -->
+
+            <div class="dashboard-grid">
+
+
+                <!-- Recent expenses -->
+
+                <div class="dashboard-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <h2>
+                                Recent Expenses
+                            </h2>
+
+                            <p>
+                                Your latest spending
+                            </p>
+
+                        </div>
+
+                        <button
+                            id="viewExpensesButton"
+                            class="secondary-button"
+                        >
+                            View All
+                        </button>
+
+                    </div>
+
+
+                    <div id="recentExpenses">
+
+                        <div class="empty-state">
+
+                            <h3>
+                                No expenses yet
+                            </h3>
+
+                            <p>
+                                Add your first expense to
+                                see it here.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Quick actions -->
+
+                <div class="dashboard-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <h2>
+                                Quick Actions
+                            </h2>
+
+                            <p>
+                                Manage your expenses
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="quick-actions">
+
+                        <button
+    class="quick-action"
+    id="quickAddExpense"
+>
+    <span>➕</span>
+
+    <div>
+        <strong>Add Expense</strong>
+        <small>Record a new expense</small>
+    </div>
+</button>
+
+
+                        <button
+    class="quick-action"
+    id="quickAnalytics"
+>
+    <span>📊</span>
+
+    <div>
+        <strong>View Analytics</strong>
+        <small>See your spending breakdown</small>
+    </div>
+</button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             EXPENSES SECTION
+        =================================================== -->
+
+        <section
+            id="expensesSection"
+            class="page-section hidden"
+        >
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Manage Expenses
+                    </h2>
+
+                    <p>
+                        Add and manage your spending.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Add expense -->
+
+            <div class="dashboard-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <h2>
+                            Add Expense
+                        </h2>
+
+                        <p>
+                            Record a new expense
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form id="expenseForm">
+
+                    <div class="form-grid">
+
+
+                        <!-- Name -->
+
+                        <div class="form-group">
+
+                            <label for="expenseName">
+                                Expense Name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="expenseName"
+                                placeholder="e.g. Lunch"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- Amount -->
+
+                        <div class="form-group">
+
+                            <label for="expenseAmount">
+                                Amount (£)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="expenseAmount"
+                                placeholder="0.00"
+                                min="0.01"
+                                step="0.01"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- Category -->
+
+                        <div class="form-group">
+
+                            <label for="expenseCategory">
+                                Category
+                            </label>
+
+                            <select
+                                id="expenseCategory"
+                                required
+                            >
+
+                                <option value="">
+                                    Select category
+                                </option>
+
+                                <option value="Food">
+                                    🍔 Food
+                                </option>
+
+                                <option value="Transport">
+                                    🚗 Transport
+                                </option>
+
+                                <option value="Shopping">
+                                    🛍️ Shopping
+                                </option>
+
+                                <option value="Entertainment">
+                                    🎮 Entertainment
+                                </option>
+
+                                <option value="Bills">
+                                    📄 Bills
+                                </option>
+
+                                <option value="Health">
+                                    💊 Health
+                                </option>
+
+                                <option value="Education">
+                                    📚 Education
+                                </option>
+
+                                <option value="Other">
+                                    📦 Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Date -->
+
+                        <div class="form-group">
+
+                            <label for="expenseDate">
+                                Date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="expenseDate"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Description -->
+
+                    <div class="form-group">
+
+                        <label for="expenseDescription">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="expenseDescription"
+                            placeholder="Optional description..."
+                            rows="3"
+                        ></textarea>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        ➕ Add Expense
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- Expense list -->
+
+            <div class="dashboard-card expenses-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <h2>
+                            Your Expenses
+                        </h2>
+
+                        <p>
+                            Search, filter and sort your expenses.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Controls -->
+
+                <div class="expense-controls">
+
+
+                    <div class="search-box">
+
+                        <span>
+                            🔍
+                        </span>
+
+                        <input
+                            type="search"
+                            id="searchInput"
+                            placeholder="Search expenses..."
+                        >
+
+                    </div>
+
+
+                    <select id="categoryFilter">
+
+                        <option value="all">
+                            All Categories
+                        </option>
+
+                        <option value="Food">
+                            Food
+                        </option>
+
+                        <option value="Transport">
+                            Transport
+                        </option>
+
+                        <option value="Shopping">
+                            Shopping
+                        </option>
+
+                        <option value="Entertainment">
+                            Entertainment
+                        </option>
+
+                        <option value="Bills">
+                            Bills
+                        </option>
+
+                        <option value="Health">
+                            Health
+                        </option>
+
+                        <option value="Education">
+                            Education
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+
+                    <select id="sortSelect">
+
+                        <option value="date-desc">
+                            Newest First
+                        </option>
+
+                        <option value="date-asc">
+                            Oldest First
+                        </option>
+
+                        <option value="amount-desc">
+                            Highest Amount
+                        </option>
+
+                        <option value="amount-asc">
+                            Lowest Amount
+                        </option>
+
+                        <option value="name-asc">
+                            Name A-Z
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Expenses -->
+
+                <div id="expenseList">
+
+                    <div class="empty-state">
+
+                        <h3>
+                            No expenses yet
+                        </h3>
+
+                        <p>
+                            Add an expense above to get started.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             ANALYTICS SECTION
+        =================================================== -->
+
+        <section
+            id="analyticsSection"
+            class="page-section hidden"
+        >
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Spending Analytics
+                    </h2>
+
+                    <p>
+                        Understand where your money goes.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Analytics statistics -->
+
+            <div class="stats-grid">
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        💰
+                    </div>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Total Spent
+                        </span>
+
+                        <h2 id="analyticsTotal">
+                            £0.00
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        🧾
+                    </div>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Total Expenses
+                        </span>
+
+                        <h2 id="analyticsCount">
+                            0
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Category breakdown -->
+
+            <div class="dashboard-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <h2>
+                            Spending by Category
+                        </h2>
+
+                        <p>
+                            See how your spending is divided.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div id="categoryBreakdown">
+
+                    <div class="empty-state">
+
+                        <h3>
+                            No analytics yet
+                        </h3>
+
+                        <p>
+                            Add some expenses to see
+                            your spending breakdown.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             SETTINGS SECTION
+        =================================================== -->
+
+        <section
+            id="settingsSection"
+            class="page-section hidden"
+        >
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Settings
+                    </h2>
+
+                    <p>
+                        Manage your account and preferences.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Account -->
+
+            <div class="dashboard-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <h2>
+                            Account
+                        </h2>
+
+                        <p>
+                            Your account information.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="settings-profile">
+
+                    <div class="settings-avatar">
+                        👤
+                    </div>
+
+                    <div>
+
+                        <strong id="settingsName">
+                            User
+                        </strong>
+
+                        <p id="settingsEmail">
+                            user@example.com
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Appearance -->
+
+            <div class="dashboard-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <h2>
+                            Appearance
+                        </h2>
+
+                        <p>
+                            Change how Expense Tracker looks.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="themeButton"
+                    class="secondary-button theme-button"
+                >
+                    🌙 Switch to Dark Mode
+                </button>
+
+            </div>
+
+
+            <!-- Security -->
+
+            <div class="dashboard-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <h2>
+                            Account Security
+                        </h2>
+
+                        <p>
+                            Your account is protected by
+                            Firebase Authentication.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="security-info">
+
+                    <span>
+                        🔐
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Firebase Authentication
+                        </strong>
+
+                        <p>
+                            Your login is securely handled
+                            by Firebase.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Edit Expense Modal -->
+    <div id="editModal" class="modal-overlay hidden">
+        <div class="edit-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h2>Edit Expense</h2>
+                    <p>Change the details of this expense.</p>
+                </div>
+
+                <button id="closeEditModal" class="modal-close" type="button">
+                    ×
+                </button>
+            </div>
+
+            <form id="editExpenseForm">
+
+                <input type="hidden" id="editExpenseId">
+
+                <div class="form-group">
+                    <label for="editExpenseName">Expense Name</label>
+                    <input
+                        type="text"
+                        id="editExpenseName"
+                        placeholder="e.g. Lunch"
+                        required
+                    >
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="editExpenseAmount">Amount (£)</label>
+                        <input
+                            type="number"
+                            id="editExpenseAmount"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editExpenseCategory">Category</label>
+                        <select id="editExpenseCategory" required>
+                            <option value="Food">🍔 Food</option>
+                            <option value="Transport">🚗 Transport</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Entertainment">🎮 Entertainment</option>
+                            <option value="Bills">📄 Bills</option>
+                            <option value="Health">💊 Health</option>
+                            <option value="Education">📚 Education</option>
+                            <option value="Other">📦 Other</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="editExpenseDate">Date</label>
+                    <input type="date" id="editExpenseDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editExpenseDescription">Description</label>
+                    <textarea
+                        id="editExpenseDescription"
+                        rows="4"
+                        placeholder="Optional description..."
+                    ></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button
+                        type="button"
+                        id="cancelEditModal"
+                        class="secondary-button"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        💾 Save Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Delete Expense Modal -->
+<div id="deleteModal" class="modal-overlay hidden">
+
+    <div class="edit-modal">
+
+        <div class="modal-header">
+            <div>
+                <h2>Delete Expense?</h2>
+                <p>Are you sure you want to delete this expense?</p>
+            </div>
+
+            <button
+                id="closeDeleteModal"
+                class="modal-close"
+                type="button">
+                ×
+            </button>
+        </div>
+
+        <div class="delete-warning">
+            <div class="delete-warning-icon">
+                🗑️
+            </div>
+
+            <div>
+                <strong id="deleteExpenseName">
+                    Expense
+                </strong>
+
+                <p>
+                    This action cannot be undone.
+                </p>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+
+            <button
+                type="button"
+                id="cancelDeleteModal"
+                class="secondary-button">
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                id="confirmDeleteButton"
+                class="danger-button">
+                🗑️ Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <script type="module" src="script.js"></script>
+
+<script src="pwa-register.js" defer></script>
+</body>
+</html>

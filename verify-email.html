@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6366f1">
+    <title>Verify your email | Expense Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="verify-page" data-page="verify-email">
+    <main class="verify-shell">
+        <section class="verify-card" aria-labelledby="verifyTitle">
+            <a class="verify-brand" href="index.html" aria-label="Expense Tracker home">
+                <span class="verify-brand-icon">£</span>
+                <span>Expense Tracker</span>
+            </a>
+
+            <div class="verify-illustration" aria-hidden="true">
+                <div class="verify-envelope">
+                    <svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="12" y="23" width="72" height="51" rx="11" fill="#fff" stroke="#818cf8" stroke-width="3"/>
+                        <path d="m15 29 33 25 33-25" stroke="#6366f1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="72" cy="68" r="15" fill="#10b981" stroke="#fff" stroke-width="4"/>
+                        <path d="m65 68 5 5 9-11" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <p class="verify-eyebrow">ONE QUICK STEP</p>
+            <h1 id="verifyTitle">Verify your email</h1>
+            <p class="verify-description">We've sent a secure confirmation link to the email address below. Confirm it to unlock your Expense Tracker account.</p>
+
+            <div class="verify-email-chip">
+                <span class="verify-email-dot" aria-hidden="true"></span>
+                <strong id="verifyEmailAddress">your email address</strong>
+            </div>
+
+            <div class="verify-steps">
+                <div class="verify-step">
+                    <span class="verify-step-number">1</span>
+                    <p><strong>Open your inbox</strong><br>Find the message from Expense Tracker or Firebase.</p>
+                </div>
+                <div class="verify-step">
+                    <span class="verify-step-number">2</span>
+                    <p><strong>Confirm your email</strong><br>Open the message and select its verification link. Firebase will confirm your email securely.</p>
+                </div>
+                <div class="verify-step">
+                    <span class="verify-step-number">3</span>
+                    <p><strong>Come back here</strong><br>Return to this page. We will check again automatically, or you can use the button below.</p>
+                </div>
+            </div>
+
+            <div id="verifyStatusMessage" class="verify-status info" role="status" aria-live="polite">Waiting for you to confirm your email address. This page will check again when you return.</div>
+
+            <button id="checkVerificationButton" class="verify-primary-button" type="button">I've verified my email</button>
+            <button id="resendVerificationButton" class="verify-secondary-button" type="button">Resend verification email</button>
+
+            <p id="verificationSignInHint" class="verify-signin-hint" hidden>Your sign-in session is missing. <a href="index.html">Log in</a> to continue.</p>
+            <p class="verify-help">Can't find the email? Check your spam or junk folder. Make sure you open the newest message.</p>
+            <footer class="verify-footer"><span class="verify-lock">●</span> Your account stays protected until your email is confirmed.</footer>
+        </section>
+    </main>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
