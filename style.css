@@ -2403,3 +2403,16 @@ body.dark-mode .verify-footer {
     }
 }
 
+
+
+/* Preferences, analytics filters and password guidance */
+.settings-preferences-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.settings-preferences-grid .form-group { margin-bottom: 8px; }
+.settings-help { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.analytics-period-control { max-width: 360px; margin-bottom: 22px; }
+.password-requirements { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.password-strength-track { height: 7px; margin-top: 10px; overflow: hidden; border-radius: 99px; background: var(--border); }
+.password-strength-bar { width: 0; height: 100%; border-radius: inherit; transition: width .2s ease, background .2s ease; background: var(--danger); }
+.password-strength-bar[data-strength="medium"] { background: #f59e0b; }
+.password-strength-bar[data-strength="strong"] { background: var(--success); }
+@media (max-width: 700px) { .settings-preferences-grid { grid-template-columns: 1fr; gap: 0; } }
