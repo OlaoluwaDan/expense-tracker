@@ -213,7 +213,7 @@
 
                     <div>
 
-                        <span class="stat-label">
+                        <span class="stat-label" id="analyticsTotalLabel">
                             Total Spent
                         </span>
 
@@ -734,6 +734,18 @@
             </div>
 
 
+            <div class="analytics-period-control form-group">
+                <label for="analyticsPeriod" id="analyticsPeriodLabel">Summary period</label>
+                <select id="analyticsPeriod">
+                    <option value="7d">Last 7 days</option>
+                    <option value="4w">Last 4 weeks</option>
+                    <option value="12m" selected>Last 12 months</option>
+                    <option value="5y">Last 5 years</option>
+                    <option value="all">All time</option>
+                </select>
+                <p class="settings-help">Choose the time range used for your totals and category breakdown.</p>
+            </div>
+
             <!-- Analytics statistics -->
 
             <div class="stats-grid">
@@ -768,7 +780,7 @@
 
                     <div>
 
-                        <span class="stat-label">
+                        <span class="stat-label" id="analyticsCountLabel">
                             Total Expenses
                         </span>
 
@@ -791,11 +803,11 @@
 
                     <div>
 
-                        <h2>
+                        <h2 id="analyticsCategoryTitle">
                             Spending by Category
                         </h2>
 
-                        <p>
+                        <p id="analyticsCategoryHelp">
                             See how your spending is divided.
                         </p>
 
@@ -926,6 +938,40 @@
 
             </div>
 
+
+            <!-- Preferences -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Preferences</h2>
+                        <p>Choose how amounts and app text are displayed.</p>
+                    </div>
+                </div>
+                <div class="settings-preferences-grid">
+                    <div class="form-group">
+                        <label for="currencyPreference">Currency</label>
+                        <select id="currencyPreference">
+                            <option value="GBP">GBP — British Pound (£)</option>
+                            <option value="USD">USD — US Dollar ($)</option>
+                            <option value="EUR">EUR — Euro (€)</option>
+                            <option value="NGN">NGN — Nigerian Naira (₦)</option>
+                        </select>
+                        <p class="settings-help">This changes the display symbol and formatting only. It does not convert stored amounts.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="languagePreference">Language</label>
+                        <select id="languagePreference">
+                            <option value="en">English</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="pt">Português</option>
+                        </select>
+                        <p class="settings-help">Changes the main navigation, settings and analytics labels.</p>
+                    </div>
+                </div>
+                <p id="preferencesSavedMessage" class="settings-help" role="status" aria-live="polite"></p>
+            </div>
 
             <!-- Security -->
 
