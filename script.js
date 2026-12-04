@@ -46,12 +46,30 @@ let currentUser = null;
 // HELPER FUNCTIONS
 // ===============================
 
+const preferenceDefaults = { currency: "GBP", language: "en" };
+let appPreferences = { ...preferenceDefaults };
+
+function getNumberLocale() {
+    return ({ en: "en-GB", es: "es-ES", fr: "fr-FR", de: "de-DE", pt: "pt-PT" })[appPreferences.language] || "en-GB";
+}
+
 function formatCurrency(amount) {
-    return new Intl.NumberFormat("en-GB", {
+    return new Intl.NumberFormat(getNumberLocale(), {
         style: "currency",
-        currency: "GBP"
+        currency: appPreferences.currency || "GBP"
     }).format(Number(amount) || 0);
 }
+
+function loadAppPreferences() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("expenseTrackerPreferences") || "{}");
+        appPreferences = {
+            currency: ["GBP", "USD", "EUR", "NGN"].includes(saved.currency) ? saved.currency : "GBP",
+            language: ["en", "es", "fr", "de", "pt"].includes(saved.language) ? saved.language : "en"
+        };
+    } catch { appPreferences = { ...preferenceDefaults }; }
+}
+loadAppPreferences();
 
 
 function formatDate(dateString) {
@@ -111,6 +129,13 @@ if (signupForm) {
             return;
         }
 
+        const strongPassword = password.length >= 10 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password) && /[^A-Za-z0-9]/.test(password);
+        if (!strongPassword) {
+            message.textContent = "Choose a stronger password: at least 10 characters with uppercase and lowercase letters, a number and a symbol.";
+            message.className = "message error";
+            return;
+        }
+
         try {
             message.textContent = "Creating your account...";
             message.className = "message";
@@ -148,7 +173,7 @@ if (signupForm) {
             } else if (error.code === "auth/invalid-email") {
                 errorMessage = "Please enter a valid email address.";
             } else if (error.code === "auth/weak-password") {
-                errorMessage = "Password must be at least 6 characters.";
+                errorMessage = "Please choose a stronger password with at least 10 characters, uppercase and lowercase letters, a number and a symbol.";
             }
 
             message.textContent = errorMessage;
@@ -1269,118 +1294,54 @@ function renderRecentExpenses() {
 // ANALYTICS
 // ===============================
 
-function renderAnalytics() {
-
-    const breakdown =
-        document.getElementById("categoryBreakdown");
-
-    const analyticsTotal =
-        document.getElementById("analyticsTotal");
-
-    const analyticsCount =
-        document.getElementById("analyticsCount");
-
-
-    if (!breakdown) return;
-
-
-    const total =
-        expenses.reduce(
-            (sum, expense) =>
-                sum + Number(expense.amount || 0),
-            0
-        );
-
-
-    if (analyticsTotal) {
-        analyticsTotal.textContent =
-            formatCurrency(total);
-    }
-
-    if (analyticsCount) {
-        analyticsCount.textContent =
-            expenses.length;
-    }
-
-
-    const categories = {};
-
-
-    expenses.forEach((expense) => {
-
-        const category =
-            expense.category || "Other";
-
-        categories[category] =
-            (categories[category] || 0) +
-            Number(expense.amount || 0);
-
+function getAnalyticsExpenses() {
+    const selector = document.getElementById("analyticsPeriod");
+    const period = selector ? selector.value : "12m";
+    if (period === "all") return expenses.slice();
+    const now = new Date();
+    const start = new Date(now);
+    if (period === "7d") start.setDate(start.getDate() - 6);
+    else if (period === "4w") start.setDate(start.getDate() - 27);
+    else if (period === "12m") start.setMonth(start.getMonth() - 12);
+    else if (period === "5y") start.setFullYear(start.getFullYear() - 5);
+    start.setHours(0, 0, 0, 0);
+    return expenses.filter(expense => {
+        if (!expense.date) return false;
+        const date = new Date(`${expense.date}T00:00:00`);
+        return !Number.isNaN(date.getTime()) && date >= start && date <= now;
     });
-
-
-    const categoryEntries =
-        Object.entries(categories)
-            .sort((a, b) => b[1] - a[1]);
-
-
-    if (categoryEntries.length === 0) {
-
-        breakdown.innerHTML = `
-            <div class="empty-state">
-                <h3>No analytics yet</h3>
-                <p>Add some expenses to see your spending breakdown.</p>
-            </div>
-        `;
-
-        return;
-    }
-
-
-    breakdown.innerHTML =
-        categoryEntries.map(
-            ([category, amount]) => {
-
-                const percentage =
-                    total > 0
-                        ? (amount / total) * 100
-                        : 0;
-
-                return `
-                    <div class="category-row">
-
-                        <div class="category-header">
-
-                            <span>
-                                ${getCategoryIcon(category)}
-                                ${escapeHtml(category)}
-                            </span>
-
-                            <strong>
-                                ${formatCurrency(amount)}
-                            </strong>
-
-                        </div>
-
-                        <div class="progress-bar">
-
-                            <div
-                                class="progress-fill"
-                                style="width: ${percentage}%">
-                            </div>
-
-                        </div>
-
-                        <small>
-                            ${percentage.toFixed(1)}%
-                        </small>
-
-                    </div>
-                `;
-
-            }
-        ).join("");
 }
 
+function renderAnalytics() {
+    const breakdown = document.getElementById("categoryBreakdown");
+    const analyticsTotal = document.getElementById("analyticsTotal");
+    const analyticsCount = document.getElementById("analyticsCount");
+    if (!breakdown) return;
+
+    const periodExpenses = getAnalyticsExpenses();
+    const total = periodExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+    if (analyticsTotal) analyticsTotal.textContent = formatCurrency(total);
+    if (analyticsCount) analyticsCount.textContent = periodExpenses.length;
+
+    const categories = {};
+    periodExpenses.forEach(expense => {
+        const category = expense.category || "Other";
+        categories[category] = (categories[category] || 0) + Number(expense.amount || 0);
+    });
+    const categoryEntries = Object.entries(categories).sort((a, b) => b[1] - a[1]);
+    if (!categoryEntries.length) {
+        breakdown.innerHTML = `<div class="empty-state"><h3>No analytics for this period</h3><p>Try a longer time range or add expenses with dates in this period.</p></div>`;
+        return;
+    }
+    breakdown.innerHTML = categoryEntries.map(([category, amount]) => {
+        const percentage = total > 0 ? (amount / total) * 100 : 0;
+        return `<div class="category-row"><div class="category-header"><span>${getCategoryIcon(category)} ${escapeHtml(category)}</span><strong>${formatCurrency(amount)}</strong></div><div class="progress-bar"><div class="progress-fill" style="width: ${percentage}%"></div></div><small>${percentage.toFixed(1)}%</small></div>`;
+    }).join("");
+}
+
+
+const analyticsPeriod = document.getElementById("analyticsPeriod");
+if (analyticsPeriod) analyticsPeriod.addEventListener("change", renderAnalytics);
 
 // ===============================
 // SEARCH / FILTER / SORT
@@ -1419,6 +1380,81 @@ if (sortSelect) {
     );
 }
 
+
+// ===============================
+// CURRENCY AND LANGUAGE PREFERENCES
+// ===============================
+
+const translations = {
+    en: { dashboard: "Dashboard", expenses: "Expenses", analytics: "Analytics", settings: "Settings", dashboardSub: "Overview of your spending", expensesSub: "Add and manage your expenses", analyticsSub: "Understand where your money goes", settingsSub: "Manage your account and preferences", spent: "Total Spent", expenseCount: "Total Expenses", spendingCategory: "Spending by Category", categoryHelp: "See how your spending is divided.", summaryPeriod: "Summary period", account: "Account", appearance: "Appearance", preferences: "Preferences", security: "Account Security" },
+    es: { dashboard: "Panel", expenses: "Gastos", analytics: "Análisis", settings: "Configuración", dashboardSub: "Resumen de tus gastos", expensesSub: "Añade y gestiona tus gastos", analyticsSub: "Comprende en qué gastas tu dinero", settingsSub: "Gestiona tu cuenta y preferencias", spent: "Total gastado", expenseCount: "Total de gastos", spendingCategory: "Gastos por categoría", categoryHelp: "Consulta cómo se distribuyen tus gastos.", summaryPeriod: "Periodo del resumen", account: "Cuenta", appearance: "Apariencia", preferences: "Preferencias", security: "Seguridad de la cuenta" },
+    fr: { dashboard: "Tableau de bord", expenses: "Dépenses", analytics: "Analyses", settings: "Paramètres", dashboardSub: "Aperçu de vos dépenses", expensesSub: "Ajoutez et gérez vos dépenses", analyticsSub: "Comprenez où va votre argent", settingsSub: "Gérez votre compte et vos préférences", spent: "Total dépensé", expenseCount: "Nombre de dépenses", spendingCategory: "Dépenses par catégorie", categoryHelp: "Visualisez la répartition de vos dépenses.", summaryPeriod: "Période du résumé", account: "Compte", appearance: "Apparence", preferences: "Préférences", security: "Sécurité du compte" },
+    de: { dashboard: "Übersicht", expenses: "Ausgaben", analytics: "Analysen", settings: "Einstellungen", dashboardSub: "Überblick über deine Ausgaben", expensesSub: "Ausgaben hinzufügen und verwalten", analyticsSub: "Sieh, wofür du Geld ausgibst", settingsSub: "Konto und Einstellungen verwalten", spent: "Gesamtausgaben", expenseCount: "Anzahl der Ausgaben", spendingCategory: "Ausgaben nach Kategorie", categoryHelp: "Sieh dir die Verteilung deiner Ausgaben an.", summaryPeriod: "Berichtszeitraum", account: "Konto", appearance: "Darstellung", preferences: "Einstellungen", security: "Kontosicherheit" },
+    pt: { dashboard: "Painel", expenses: "Despesas", analytics: "Análises", settings: "Definições", dashboardSub: "Visão geral das suas despesas", expensesSub: "Adicione e gira as suas despesas", analyticsSub: "Veja onde gasta o seu dinheiro", settingsSub: "Gira a sua conta e preferências", spent: "Total gasto", expenseCount: "Total de despesas", spendingCategory: "Despesas por categoria", categoryHelp: "Veja como as suas despesas estão distribuídas.", summaryPeriod: "Período do resumo", account: "Conta", appearance: "Aparência", preferences: "Preferências", security: "Segurança da conta" }
+};
+
+function applyLanguage() {
+    const t = translations[appPreferences.language] || translations.en;
+    const navKeys = ["dashboard", "expenses", "analytics", "settings"];
+    document.querySelectorAll(".sidebar-link").forEach(link => {
+        const key = link.dataset.section;
+        const textNode = Array.from(link.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (textNode && t[key]) {
+            const firstToken = textNode.textContent.trim().split(/\s+/)[0];
+            const icon = /[^\w]/.test(firstToken) ? firstToken : "";
+            textNode.textContent = ` ${icon} ${t[key]} `;
+        }
+    });
+    const sectionTitleMap = { dashboard: "dashboard", expenses: "expenses", analytics: "analytics", settings: "settings" };
+    Object.entries(sectionTitleMap).forEach(([section, key]) => {
+        const link = document.querySelector(`.sidebar-link[data-section="${section}"]`);
+        if (link) link.setAttribute("aria-label", t[key]);
+    });
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+    const active = document.querySelector(".sidebar-link.active")?.dataset.section || "dashboard";
+    const subtitleKey = `${active}Sub`;
+    if (pageTitle) pageTitle.textContent = t[active] || t.dashboard;
+    if (pageSubtitle) pageSubtitle.textContent = t[subtitleKey] || t.dashboardSub;
+    const textById = { analyticsTotalLabel: "spent", analyticsCountLabel: "expenseCount", analyticsCategoryTitle: "spendingCategory", analyticsCategoryHelp: "categoryHelp", analyticsPeriodLabel: "summaryPeriod" };
+    Object.entries(textById).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = t[key]; });
+    const settingsHeadings = document.querySelectorAll("#settingsSection .card-header h2");
+    ["account", "appearance", "preferences", "security"].forEach((key, index) => { if (settingsHeadings[index]) settingsHeadings[index].textContent = t[key]; });
+}
+
+function saveAppPreferences() {
+    localStorage.setItem("expenseTrackerPreferences", JSON.stringify(appPreferences));
+    const saved = document.getElementById("preferencesSavedMessage");
+    if (saved) saved.textContent = appPreferences.language === "en" ? "Preferences saved." : ({ es: "Preferencias guardadas.", fr: "Préférences enregistrées.", de: "Einstellungen gespeichert.", pt: "Preferências guardadas." }[appPreferences.language] || "Preferences saved.");
+    applyLanguage();
+    updateDashboard();
+    renderExpenses();
+    renderAnalytics();
+}
+
+const currencyPreference = document.getElementById("currencyPreference");
+const languagePreference = document.getElementById("languagePreference");
+if (currencyPreference) {
+    currencyPreference.value = appPreferences.currency;
+    currencyPreference.addEventListener("change", () => { appPreferences.currency = currencyPreference.value; saveAppPreferences(); });
+}
+if (languagePreference) {
+    languagePreference.value = appPreferences.language;
+    languagePreference.addEventListener("change", () => { appPreferences.language = languagePreference.value; saveAppPreferences(); });
+}
+
+// Live password strength guidance on the signup page.
+const signupPasswordInput = document.getElementById("signupPassword");
+if (signupPasswordInput) {
+    signupPasswordInput.addEventListener("input", () => {
+        const value = signupPasswordInput.value;
+        const score = [value.length >= 10, /[A-Z]/.test(value), /[a-z]/.test(value), /\d/.test(value), /[^A-Za-z0-9]/.test(value)].filter(Boolean).length;
+        const bar = document.getElementById("passwordStrengthBar");
+        const label = document.getElementById("passwordStrengthText");
+        if (bar) { bar.style.width = `${score * 20}%`; bar.dataset.strength = score >= 5 ? "strong" : score >= 3 ? "medium" : "weak"; }
+        if (label) label.textContent = !value ? "Password strength: not entered" : score === 5 ? "Password strength: strong" : score >= 3 ? "Password strength: getting stronger" : "Password strength: weak";
+    });
+}
 
 // ===============================
 // SIDEBAR NAVIGATION
@@ -1499,6 +1535,7 @@ function showSection(sectionName) {
         }
     }
 
+     applyLanguage();
      closeMobileSidebar();
 }
 
